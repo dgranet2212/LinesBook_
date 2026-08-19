@@ -1,0 +1,14 @@
+{
+  "name": "linesbook-market-intelligence",
+  "version": "2.1.0",
+  "private": true,
+  "description": "LinesBook market intelligence terminal for sports and prediction markets",
+  "scripts": {
+    "start": "node server.js",
+    "check": "node --check server.js && node --check app.js",
+    "test": "node --check server.js && node --check app.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: linesbook
+    env: node
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/status
+    envVars:
+      - key: ODDS_API_KEY
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: FROM_EMAIL
+        sync: false
+      - key: NOTIFY_EMAIL
+        sync: false
+      - key: NODE_ENV
+        value: production

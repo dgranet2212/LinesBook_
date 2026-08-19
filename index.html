@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="LinesBook is the sports market intelligence terminal for comparing sportsbooks, Polymarket, and Kalshi.">
+  <meta property="og:title" content="LinesBook | Sports Market Intelligence">
+  <meta property="og:description" content="Understand what moved, where markets disagree, and how prices evolve across sportsbooks and prediction markets.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#07111f">
+  <title>LinesBook Terminal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="terminal-shell">
+    <header class="terminal-header">
+      <div class="brand-block"><img class="brand-logo-mark" src="assets/linesbook-mark.png" alt="LinesBook logo" onerror="this.style.display='none'"><div><strong>LINESBOOK</strong><small>MARKET INTELLIGENCE · BETA</small></div></div>
+      <div class="ticker" id="ticker"></div>
+      <div class="header-actions"><span id="clock"></span><button id="buildBtn" class="terminal-btn build-btn">JOIN THE TEAM</button><button id="earlyAccessBtn" class="header-cta">EARLY ACCESS</button><button id="accountBtn" class="terminal-btn">SIGN IN</button><button id="settingsBtn" class="terminal-btn">SETTINGS</button></div>
+    </header>
+
+    <nav class="function-bar product-nav">
+      <button class="fn active" data-view="overview"><kbd>F1</kbd> HOME</button>
+      <button class="fn" data-view="sportsbooks"><kbd>F2</kbd> MARKETS</button>
+      <button class="fn" data-view="research"><kbd>F3</kbd> RESEARCH</button>
+      <button class="fn" data-view="scanner"><kbd>F4</kbd> SCANNER</button>
+      <button class="fn" data-view="opportunities"><kbd>F10</kbd> OPPORTUNITIES</button>
+      <button id="learnNavBtn" class="fn" data-view="academy" type="button"><kbd>F5</kbd> LEARN</button>
+      <button class="fn" data-view="challenge"><kbd>F6</kbd> REPLAY</button>
+      <button class="fn" data-view="scenario"><kbd>F7</kbd> MARKET LAB</button>
+      <button class="fn" data-view="portfolio"><kbd>F8</kbd> PORTFOLIO</button>
+      <button class="fn" data-view="launch"><kbd>F9</kbd> ABOUT</button>
+      <form class="command-wrap" id="searchForm" role="search"><span>LB&gt;</span><input id="commandInput" type="search" autocomplete="off" placeholder="Search team, event or market" aria-label="Search markets"><button id="searchBtn" type="submit">SEARCH</button><button id="clearSearchBtn" type="button" aria-label="Clear search">×</button></form>
+    </nav>
+
+    <div class="workspace">
+      <aside class="left-rail">
+        <div class="rail-title">MARKETS</div>
+        <button class="rail-item active" data-league="all"><span>ALL</span><b id="countAll">0</b></button>
+        <button class="rail-item" data-league="NFL"><span>NFL</span><b id="countNFL">0</b></button>
+        <button class="rail-item" data-league="NBA"><span>NBA</span><b id="countNBA">0</b></button>
+        <button class="rail-item" data-league="MLB"><span>MLB</span><b id="countMLB">0</b></button>
+        <button class="rail-item" data-league="NHL"><span>NHL</span><b id="countNHL">0</b></button>
+        <div class="rail-title">SOURCES</div>
+        <div class="source-row"><i id="oddsDot"></i> SPORTSBOOKS</div>
+        <div class="source-row"><i id="polyDot"></i> POLYMARKET</div>
+        <div class="source-row"><i id="kalshiDot"></i> KALSHI</div>
+        <div class="rail-title">DISPLAY</div>
+        <label class="select-label">MARKET<select id="marketFilter"><option value="h2h">MONEYLINE</option><option value="spreads">SPREAD</option><option value="totals">TOTAL</option></select></label>
+        <button id="refreshBtn" class="refresh-btn">REFRESH DATA</button>
+      </aside>
+
+      <main class="main-panel">
+        <section class="metric-strip">
+          <div><span>EVENTS</span><strong id="eventsMetric">0</strong><small>TRACKED</small></div>
+          <div><span>SOURCES</span><strong id="sourcesMetric">2/3</strong><small>CONNECTED</small></div>
+          <div><span>BIGGEST MOVE</span><strong id="moveMetric" class="up">+0.0%</strong><small>SESSION</small></div>
+          <div><span>UPDATED</span><strong id="updatedMetric">--:--</strong><small>LOCAL</small></div>
+        </section>
+
+        <section id="overviewView" class="view active-view">
+          <section id="personalizedDashboard" class="personalized-dashboard terminal-card">
+            <div class="personalized-head">
+              <div><span class="eyebrow">MY LINESBOOK</span><h2 id="personalGreeting">Your market dashboard</h2><p id="personalSubheading">Sign in to save preferences on this device.</p></div>
+              <button id="editPreferencesBtn" class="terminal-btn" type="button">CUSTOMIZE</button>
+            </div>
+            <div class="personalized-grid">
+              <div class="personalized-panel"><span>FAVORITE TEAMS</span><div id="favoriteTeamsSummary" class="personal-list"></div></div>
+              <div class="personalized-panel"><span>WATCHLIST</span><div id="personalWatchlist" class="personal-list"></div></div>
+              <div class="personalized-panel"><span>TOP MOVERS FOR YOU</span><div id="personalMovers" class="personal-list"></div></div>
+            </div>
+          </section>
+          <div class="pane-heading"><div><span class="orange">MARKET INTELLIGENCE</span><h1>Understand how markets move</h1></div><div class="live-pill"><i></i> LIVE / DEMO FALLBACK</div></div>
+          <div class="dashboard-grid">
+            <section class="terminal-card market-board-card">
+              <div class="card-header"><div><span>SPORTSBOOK BOARD</span><small id="boardSubtitle">BEST AVAILABLE PRICES</small></div><button class="text-btn" data-jump="sportsbooks">EXPAND →</button></div>
+              <div class="table-wrap"><table><thead><tr><th>TIME</th><th>EVENT</th><th>CONSENSUS</th><th>BEST</th><th>BOOK</th><th>MOVE</th></tr></thead><tbody id="overviewSportsRows"></tbody></table></div>
+            </section>
+            <section class="terminal-card movers-card"><div class="card-header"><div><span>MARKET MOVERS</span><small>LARGEST SESSION CHANGES</small></div></div><div id="moversList" class="movers-list"></div></section>
+            <section class="terminal-card prediction-card"><div class="card-header"><div><span>PREDICTION MARKETS</span><small>POLYMARKET + KALSHI</small></div><button class="text-btn" data-jump="prediction">EXPAND →</button></div><div id="predictionPreview" class="prediction-preview"></div></section>
+            <section class="terminal-card chart-card"><div class="card-header"><div><span id="chartHeading">PRICE HISTORY</span><small id="chartSubheading">SELECT A MARKET</small></div><div class="chart-tools"><span id="chartStatus">SESSION HISTORY</span><div class="range-switch"><button data-chart-range="1D">1D</button><button data-chart-range="1W" class="active">1W</button><button data-chart-range="1M">1M</button><button data-chart-range="ALL">ALL</button></div></div></div><canvas id="priceChart" width="900" height="260"></canvas><div class="chart-stats"><span>OPEN <b id="chartOpen">—</b></span><span>LAST <b id="chartLast">—</b></span><span>CHANGE <b id="chartChange">—</b></span></div></section>
+          </div>
+        </section>
+
+        <section id="scannerView" class="view">
+          <div class="pane-heading"><div><span class="orange">MARKET INTELLIGENCE ENGINE</span><h1>Find what matters now</h1></div><span class="hint">Signal scoring · cross-market context · historical evidence</span></div>
+          <section class="scanner-hero terminal-card">
+            <div><span class="eyebrow">LIVE MARKET SCANNER</span><h2 id="scannerHeadline">Scanning the market for unusual movement.</h2><p id="scannerSummary">LinesBook ranks markets by movement, breadth, speed, and cross-market agreement so you can start with the most interesting event.</p></div>
+            <div class="scanner-score"><strong id="scannerTopScore">—</strong><span>TOP SIGNAL</span></div>
+          </section>
+          <div class="scanner-metrics">
+            <div class="metric-card"><span>HIGH-CONVICTION SIGNALS</span><strong id="signalCount">0</strong><small>SCORE ≥ 75</small></div>
+            <div class="metric-card"><span>STEAM / BROAD MOVES</span><strong id="steamCount">0</strong><small>MULTI-BOOK CONFIRMATION</small></div>
+            <div class="metric-card"><span>CROSS-MARKET GAPS</span><strong id="scannerDivergenceCount">0</strong><small>PROBABILITY POINTS</small></div>
+            <div class="metric-card"><span>DATA MODE</span><strong id="scannerDataMode">DEMO</strong><small>SERVER OR FALLBACK</small></div>
+          </div>
+          <div class="scanner-grid">
+            <section class="terminal-card"><div class="card-header"><div><span>TOP MARKET SIGNALS</span><small>RANKED BY SIGNAL STRENGTH</small></div><button id="scannerRefreshBtn" class="text-btn">RESCAN</button></div><div id="signalList" class="signal-list"></div></section>
+            <section class="terminal-card"><div class="card-header"><div><span>WHY DID IT MOVE?</span><small id="whyMovedMarket">SELECT A SIGNAL</small></div></div><div id="whyMovedPanel" class="why-moved-panel"><div class="empty-state">Select a signal to inspect the evidence behind the move.</div></div></section>
+          </div>
+          <section class="terminal-card scanner-table-card"><div class="card-header"><div><span>MARKET TAPE</span><small>WHAT THE ENGINE IS WATCHING</small></div><span id="scannerUpdated" class="status-text">WAITING</span></div><div class="table-wrap"><table><thead><tr><th>SIGNAL</th><th>MARKET</th><th>MOVE</th><th>BREADTH</th><th>CROSS-MARKET</th><th>SCORE</th></tr></thead><tbody id="scannerRows"></tbody></table></div></section>
+        </section>
+
+        <section id="sportsbooksView" class="view">
+          <div class="pane-heading"><div><span class="orange">SPORTSBOOKS</span><h1>Live odds matrix</h1></div><span class="hint">Click any line to open its intraday history</span></div>
+          <section class="terminal-card"><div class="table-wrap sportsbook-table"><table><thead><tr><th>LEAGUE</th><th>START</th><th>EVENT</th><th>MARKET</th><th>CONSENSUS</th><th>BEST PRICE</th><th>SPORTSBOOK</th><th>IMPLIED</th><th>MOVE</th></tr></thead><tbody id="sportsRows"></tbody></table></div></section>
+          <section class="terminal-card line-archive-card">
+            <div class="card-header"><div><span>PAST LINES</span><small id="lineArchiveSubtitle">SELECT A SPORTSBOOK MARKET</small></div><div class="archive-actions"><button id="seedHistoryBtn" class="text-btn">LOAD DEMO HISTORY</button><button id="exportHistoryBtn" class="text-btn">EXPORT CSV</button></div></div>
+            <div class="line-summary" id="lineSummary"><div><span>OPEN</span><strong>—</strong></div><div><span>CURRENT</span><strong>—</strong></div><div><span>HIGH</span><strong>—</strong></div><div><span>LOW</span><strong>—</strong></div><div><span>SNAPSHOTS</span><strong>0</strong></div></div>
+            <div class="table-wrap line-history-table"><table><thead><tr><th>TIMESTAMP</th><th>BEST LINE</th><th>CONSENSUS</th><th>BEST BOOK</th><th>IMPLIED</th><th>BOOKS TRACKED</th></tr></thead><tbody id="lineHistoryRows"><tr><td colspan="6">SELECT A MARKET TO VIEW ITS LINE HISTORY</td></tr></tbody></table></div>
+          </section>
+        </section>
+
+        <section id="opportunitiesView" class="view">
+          <div class="pane-heading"><div><span class="orange">OPPORTUNITIES</span><h1>Price gaps and verified arbitrage</h1></div><span class="hint">Educational analytics · confirm every price before acting</span></div>
+          <div class="opportunity-metrics">
+            <div class="metric-card"><span>TRUE ARBITRAGE</span><strong id="arbCount">0</strong><small>CURRENTLY DETECTED</small></div>
+            <div class="metric-card"><span>BEST ROI</span><strong id="arbBestRoi" class="up">0.00%</strong><small>BEFORE EXECUTION RISK</small></div>
+            <div class="metric-card"><span>BEST-PRICE GAPS</span><strong id="gapCount">0</strong><small>MARKETS TO REVIEW</small></div>
+            <div class="metric-card"><span>SCAN STATUS</span><strong id="arbStatus">DEMO</strong><small>REFRESHES WITH FEED</small></div>
+          </div>
+          <div class="opportunity-grid">
+            <section class="terminal-card arb-feed-card">
+              <div class="card-header"><div><span>VERIFIED ARBITRAGE</span><small>ALL OUTCOMES SUM TO LESS THAN 100%</small></div><button id="refreshArbBtn" class="text-btn">RESCAN</button></div>
+              <div id="arbFeed" class="arb-feed"></div>
+            </section>
+            <section class="terminal-card calculator-card">
+              <div class="card-header"><div><span>ARBITRAGE CALCULATOR</span><small>TWO-OUTCOME MARKET</small></div></div>
+              <form id="arbCalculator" class="arb-calculator">
+                <label>OUTCOME A ODDS<input id="arbOddsA" type="number" value="110" required></label>
+                <label>OUTCOME B ODDS<input id="arbOddsB" type="number" value="110" required></label>
+                <label>TOTAL BANKROLL<input id="arbBankroll" type="number" min="1" step="1" value="1000" required></label>
+                <button class="save-btn" type="submit">CALCULATE</button>
+              </form>
+              <div id="arbCalcResult" class="arb-calc-result"></div>
+            </section>
+            <section class="terminal-card gap-card">
+              <div class="card-header"><div><span>BEST-PRICE BOARD</span><small>LARGEST CROSS-BOOK DIFFERENCES</small></div></div>
+              <div id="priceGapFeed" class="arb-feed"></div>
+            </section>
+            <section class="terminal-card arb-education-card">
+              <div class="card-header"><div><span>HOW IT WORKS</span><small>WHY EXECUTION STILL MATTERS</small></div></div>
+              <div class="arb-lessons">
+                <div><b>1. Convert prices</b><p>Each American price is converted to an implied probability.</p></div>
+                <div><b>2. Add every outcome</b><p>A true arbitrage exists only when the combined implied probability is below 100%.</p></div>
+                <div><b>3. Size each side</b><p>Stake sizing equalizes the payout across outcomes.</p></div>
+                <div><b>4. Recheck before acting</b><p>Lines can move, limits can differ, and wagers can be rejected. A displayed opportunity is not a guarantee of execution.</p></div>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section id="predictionView" class="view">
+          <div class="pane-heading"><div><span class="orange">PREDICTION MARKETS</span><h1>Event contract monitor</h1></div><span class="hint">Public market data. No trading offered.</span></div>
+          <div class="prediction-columns">
+            <section class="terminal-card"><div class="card-header"><div><span>POLYMARKET</span><small>ACTIVE SPORTS + TRENDING</small></div><span id="polyStatus" class="status-text">CONNECTING</span></div><div id="polyMarkets" class="contract-list"></div></section>
+            <section class="terminal-card"><div class="card-header"><div><span>KALSHI</span><small>ACTIVE EVENT CONTRACTS</small></div><span id="kalshiStatus" class="status-text">CONNECTING</span></div><div id="kalshiMarkets" class="contract-list"></div></section>
+          </div>
+        </section>
+
+
+        <section id="terminalView" class="view">
+          <div class="pane-heading"><div><span class="orange">MY TERMINAL</span><h1>Watchlists, alerts, and market signals</h1></div><span class="hint">Saved locally in this prototype</span></div>
+          <div class="terminal-intel-grid">
+            <section class="terminal-card watchlist-card"><div class="card-header"><div><span>WATCHLIST</span><small>SAVED MARKETS</small></div><span id="watchCount" class="status-text">0 SAVED</span></div><div id="watchlistRows" class="intel-list"></div></section>
+            <section class="terminal-card alerts-card"><div class="card-header"><div><span>PRICE ALERTS</span><small>RULE-BASED NOTIFICATIONS</small></div><button id="newAlertBtn" class="text-btn">NEW ALERT</button></div><div id="alertsRows" class="intel-list"></div></section>
+            <section class="terminal-card summary-card"><div class="card-header"><div><span>MARKET SUMMARY</span><small id="summarySubtitle">SELECT A MARKET</small></div></div><div id="marketSummary" class="market-summary-empty">Choose any market to generate a data-driven summary.</div></section>
+            <section class="terminal-card divergence-card"><div class="card-header"><div><span>DIVERGENCE SIGNAL</span><small>SPORTSBOOK VS PREDICTION MARKET</small></div></div><div id="divergencePanel" class="market-summary-empty">Select a sportsbook market to view its cross-market signal.</div></section>
+            <section class="terminal-card timeline-card"><div class="card-header"><div><span>LINE MOVEMENT TIMELINE</span><small id="timelineSubtitle">SELECT A SPORTSBOOK MARKET</small></div></div><div id="movementTimeline" class="timeline-list"><div class="empty-state">No market selected.</div></div></section>
+          </div>
+        </section>
+
+        <section id="moversView" class="view">
+          <div class="pane-heading"><div><span class="orange">MARKET MOVERS</span><h1>Price-change leaderboard</h1></div><span class="hint">Green = up, red = down</span></div>
+          <section class="terminal-card"><div id="moversFull" class="movers-full"></div></section>
+        </section>
+
+
+        <section id="portfolioView" class="view">
+          <div class="pane-heading"><div><span class="orange">MARKET LAB</span><h1>Simulated portfolio</h1></div><span class="hint">Virtual funds only · educational use</span></div>
+          <div class="portfolio-metrics">
+            <div><span>PORTFOLIO VALUE</span><strong id="portfolioValue">$10,000.00</strong><small>VIRTUAL</small></div>
+            <div><span>AVAILABLE CASH</span><strong id="portfolioCash">$10,000.00</strong><small>TO DEPLOY</small></div>
+            <div><span>REALIZED P/L</span><strong id="portfolioPL">$0.00</strong><small>SIMULATED</small></div>
+            <div><span>MARKET IQ</span><strong id="marketIQ">0</strong><small>LEARNING SCORE</small></div>
+          </div>
+          <div class="portfolio-grid">
+            <section class="terminal-card"><div class="card-header"><div><span>OPEN POSITIONS</span><small>MARKED TO CURRENT PRICE</small></div></div><div id="openPositions" class="intel-list"></div></section>
+            <section class="terminal-card"><div class="card-header"><div><span>TRADE HISTORY</span><small>SIMULATED EXECUTIONS</small></div><button id="resetPortfolioBtn" class="text-btn">RESET</button></div><div id="tradeHistory" class="intel-list"></div></section>
+          </div>
+        </section>
+
+        <section id="challengeView" class="view">
+          <div class="pane-heading"><div><span class="orange">MARKET CHALLENGE</span><h1>Decide before the market reveals itself</h1></div><span class="hint">Historical simulation · no real money</span></div>
+          <div class="challenge-layout">
+            <section class="terminal-card challenge-main">
+              <div class="card-header"><div><span id="challengeTitle">INFORMATION SHOCK</span><small id="challengeDifficulty">BEGINNER · 1 OF 3</small></div><span id="challengeStatus" class="status-text">READY</span></div>
+              <div class="challenge-event"><span id="challengeLeague">NFL</span><h2 id="challengeEvent">Chiefs vs Bills</h2><p id="challengeContext">Study the market, then make a decision before seeing what happened next.</p></div>
+              <div class="challenge-chart" id="challengeChart"></div>
+              <div class="challenge-tape" id="challengeTape"></div>
+              <div id="challengeDecision" class="challenge-decision">
+                <span class="eyebrow">INFORMATION EVENT</span><h3 id="challengeNews">Practice report: starting quarterback listed as questionable.</h3><p>What would you do at the current market price?</p>
+                <div class="decision-buttons"><button data-decision="yes">BUY YES</button><button data-decision="no">BUY NO</button><button data-decision="stay">STAY OUT</button></div>
+              </div>
+              <div id="challengeResult" class="challenge-result hidden"></div>
+              <div class="challenge-controls"><button id="prevChallengeBtn" class="terminal-btn">← PREVIOUS</button><button id="startChallengeBtn" class="primary-cta">START CHALLENGE</button><button id="nextChallengeBtn" class="terminal-btn">NEXT →</button></div>
+            </section>
+            <aside class="terminal-card challenge-sidebar">
+              <div class="card-header"><div><span>LEARNING PROFILE</span><small>LOCAL PROGRESS</small></div></div>
+              <div class="score-ring"><strong id="challengeIQ">0</strong><span>MARKET IQ</span></div>
+              <div class="learning-stats"><div><span>COMPLETED</span><b id="challengeCompleted">0</b></div><div><span>AVG SCORE</span><b id="challengeAvg">—</b></div><div><span>BEST SKILL</span><b id="challengeSkill">—</b></div></div>
+              <div class="concept-card"><span>CONCEPT</span><b id="challengeConcept">Information shocks</b><p id="challengeLesson">Unexpected information can cause markets to reprice rapidly as participants update probabilities.</p></div>
+            </aside>
+          </div>
+        </section>
+
+
+        <section id="scenarioView" class="view">
+          <div class="pane-heading"><div><span class="orange">SCENARIO LAB</span><h1>Study how similar markets moved</h1></div><span class="hint">Historical analogs · not a forecast</span></div>
+          <div class="scenario-layout">
+            <section class="terminal-card scenario-builder">
+              <div class="card-header"><div><span>BUILD A SCENARIO</span><small>SELECT THE INFORMATION SHOCK</small></div><span class="status-text">EDUCATIONAL</span></div>
+              <div class="scenario-form-grid">
+                <label>SPORT<select id="scenarioSport"><option value="NFL">NFL</option><option value="NBA">NBA</option><option value="MLB">MLB</option><option value="NHL">NHL</option></select></label>
+                <label>EVENT TYPE<select id="scenarioType"><option value="qb_out">Starting quarterback ruled out</option><option value="star_out">Star player ruled out</option><option value="weather">Severe weather forecast</option><option value="lineup_return">Key player returns</option><option value="travel">Travel or rest disadvantage</option></select></label>
+                <label>TIMING<select id="scenarioTiming"><option value="late">Within 24 hours of start</option><option value="medium">1–3 days before start</option><option value="early">More than 3 days before start</option></select></label>
+                <label>MARKET<select id="scenarioMarket"><option value="spread">Spread</option><option value="moneyline">Moneyline probability</option><option value="total">Game total</option></select></label>
+              </div>
+              <button id="runScenarioBtn" class="primary-cta scenario-run">RUN HISTORICAL COMPARISON</button>
+              <p class="scenario-disclaimer">Results summarize simulated historical analogs in this prototype. They describe past market behavior and do not predict a future result.</p>
+            </section>
+
+            <section class="terminal-card scenario-results">
+              <div class="card-header"><div><span>HISTORICAL RESPONSE</span><small id="scenarioResultLabel">STARTING QUARTERBACK OUT · NFL</small></div><span id="scenarioSample" class="status-text">96 ANALOGS</span></div>
+              <div class="scenario-metrics">
+                <div><span>MEDIAN MOVE</span><strong id="scenarioMedian">2.8 pts</strong><small>ABSOLUTE</small></div>
+                <div><span>MEDIAN REACTION</span><strong id="scenarioReaction">11 min</strong><small>TO FIRST MOVE</small></div>
+                <div><span>STABILIZATION</span><strong id="scenarioStable">34 min</strong><small>MEDIAN</small></div>
+                <div><span>ANALOG FIT</span><strong id="scenarioFit">84%</strong><small>SIMILARITY</small></div>
+              </div>
+              <div class="scenario-distribution">
+                <div class="scenario-section-head"><span>HISTORICAL MOVE DISTRIBUTION</span><small id="scenarioDistributionUnit">SPREAD POINTS</small></div>
+                <div id="scenarioBars" class="distribution-bars"></div>
+              </div>
+              <div class="scenario-explanation" id="scenarioExplanation"></div>
+            </section>
+
+            <section class="terminal-card analogs-card">
+              <div class="card-header"><div><span>MOST SIMILAR EVENTS</span><small>REPLAY THE ANALOGS</small></div></div>
+              <div id="scenarioAnalogs" class="analog-list"></div>
+            </section>
+
+            <section class="terminal-card scenario-method">
+              <div class="card-header"><div><span>HOW TO READ THIS</span><small>EDUCATION FIRST</small></div></div>
+              <div class="method-grid">
+                <div><b>1. Compare</b><p>LinesBook groups historical events with similar sport, timing, market type, and information shock.</p></div>
+                <div><b>2. Distribute</b><p>It shows a range of outcomes instead of pretending there is one certain projected line.</p></div>
+                <div><b>3. Learn</b><p>Use the analogs to study reaction speed, volatility, and how quickly markets formed consensus.</p></div>
+              </div>
+            </section>
+          </div>
+        </section>
+
+
+        <section id="researchView" class="view">
+          <div class="pane-heading"><div><span class="orange">MARKET RESEARCH</span><h1>Search how markets behaved</h1></div><span class="hint">Historical analogs · replay · notes</span></div>
+          <section class="research-hero terminal-card">
+            <div><span class="eyebrow">RESEARCH ENGINE</span><h2>What would you like to understand?</h2><p>Search a market event, information shock, team, sport, or behavior pattern. LinesBook turns the query into historical context rather than a prediction.</p></div>
+            <form id="researchForm" class="research-search"><input id="researchInput" placeholder="Try: quarterback injuries, snow games, high volatility"><button type="submit">RUN RESEARCH</button></form>
+            <div class="research-chips"><button data-research-query="quarterback injuries">Quarterback injuries</button><button data-research-query="weather games">Weather games</button><button data-research-query="star player out">Star player out</button><button data-research-query="high volatility">High volatility</button></div>
+          </section>
+          <div class="research-grid">
+            <section class="terminal-card research-result-card">
+              <div class="card-header"><div><span>RESEARCH SUMMARY</span><small id="researchLabel">QUARTERBACK INJURIES</small></div><button id="saveResearchBtn" class="text-btn">SAVE TO NOTEBOOK</button></div>
+              <div class="research-metrics"><div><span>EVENTS</span><strong id="researchEvents">96</strong></div><div><span>MEDIAN MOVE</span><strong id="researchMove">2.8 pts</strong></div><div><span>FIRST REACTION</span><strong id="researchReaction">11 min</strong></div><div><span>CONSENSUS</span><strong id="researchConsensus">34 min</strong></div></div>
+              <div id="researchNarrative" class="research-narrative"></div>
+              <div id="researchDistribution" class="distribution-bars"></div>
+            </section>
+            <section class="terminal-card research-analogs-card"><div class="card-header"><div><span>COMPARABLE EVENTS</span><small>OPEN A REPLAY</small></div></div><div id="researchAnalogs" class="analog-list"></div></section>
+            <section class="terminal-card notebook-card"><div class="card-header"><div><span>RESEARCH NOTEBOOK</span><small>SAVED LOCALLY</small></div><span id="researchSavedCount" class="status-text">0 SAVED</span></div><div id="researchNotebook" class="intel-list"></div></section>
+            <section class="terminal-card research-method-card"><div class="card-header"><div><span>HOW LINESBOOK RESEARCH WORKS</span><small>DESCRIPTIVE, NOT PREDICTIVE</small></div></div><div class="method-grid"><div><b>1. Find analogs</b><p>Group past markets by sport, event type, timing, and market structure.</p></div><div><b>2. Measure response</b><p>Compare movement size, speed, volatility, and time to consensus.</p></div><div><b>3. Replay context</b><p>Open comparable events and study the sequence of market reactions.</p></div></div></section>
+          </div>
+        </section>
+
+        <section id="academyView" class="view">
+          <div class="pane-heading"><div><span class="orange">LINESBOOK ACADEMY</span><h1>Learn markets by doing</h1></div><span class="hint">Lessons · quizzes · case studies · saved progress</span></div>
+          <section class="learn-hero terminal-card">
+            <div><span class="eyebrow">YOUR LEARNING PATH</span><h2>Build real market intuition.</h2><p>Move from pricing basics to market structure, historical case studies, and risk management. Every lesson ends with a short knowledge check.</p></div>
+            <div class="learn-progress-ring" aria-label="Academy completion"><strong id="academyProgressPct">0%</strong><span>COMPLETE</span></div>
+          </section>
+          <div class="learn-metrics">
+            <div class="metric-card"><span>LESSONS COMPLETE</span><strong id="academyCompleted">0 / 9</strong><small>LOCAL PROGRESS</small></div>
+            <div class="metric-card"><span>QUIZ ACCURACY</span><strong id="academyAccuracy">—</strong><small>KNOWLEDGE CHECKS</small></div>
+            <div class="metric-card"><span>CURRENT LEVEL</span><strong id="academyLevel">ROOKIE</strong><small>ACADEMY STATUS</small></div>
+            <div class="metric-card"><span>NEXT MILESTONE</span><strong id="academyNext">3 LESSONS</strong><small>TO LEVEL UP</small></div>
+          </div>
+          <div class="learn-toolbar terminal-card">
+            <div id="academyFilters" class="learn-filters" aria-label="Filter lessons">
+              <button class="active" data-learn-filter="all">ALL</button><button data-learn-filter="fundamentals">FUNDAMENTALS</button><button data-learn-filter="structure">MARKET STRUCTURE</button><button data-learn-filter="strategy">STRATEGY</button><button data-learn-filter="case-study">CASE STUDIES</button>
+            </div>
+            <button id="resetAcademyBtn" class="text-btn">RESET PROGRESS</button>
+          </div>
+          <div id="academyGrid" class="academy-grid academy-grid-upgraded"></div>
+        </section>
+
+        <section id="launchView" class="view">
+          <div class="launch-hero">
+            <div class="launch-copy">
+              <span class="eyebrow">THE SPORTS MARKET INTELLIGENCE TERMINAL</span>
+              <h1>Understand how markets move.</h1>
+              <p>LinesBook helps people understand markets through real-world data, historical simulations, interactive challenges, and a risk-free virtual portfolio.</p>
+              <div class="hero-actions">
+                <button id="heroAccessBtn" class="primary-cta">JOIN EARLY ACCESS</button>
+                <button id="copyPitchBtn" class="secondary-cta">COPY ONE-LINE PITCH</button>
+              </div>
+              <div class="positioning-line"><span>BUILT FOR</span> bettors who think like traders, analysts who follow event markets, and anyone who wants to understand why a price moved.</div>
+            </div>
+            <div class="hero-terminal-preview">
+              <div class="preview-top"><b>LINESBOOK</b><span class="up">LIVE ●</span></div>
+              <div class="preview-kicker">CROSS-MARKET SIGNAL</div>
+              <div class="preview-event">Yankees vs Red Sox</div>
+              <div class="preview-grid"><span>SPORTSBOOK CONSENSUS</span><b>60.4%</b><span>POLYMARKET</span><b class="up">63¢ ▲</b><span>KALSHI</span><b>61¢</b><span>DISAGREEMENT</span><b class="up">+2.6 pts</b></div>
+              <div class="preview-chart"><i style="height:30%"></i><i style="height:38%"></i><i style="height:34%"></i><i style="height:49%"></i><i style="height:58%"></i><i style="height:54%"></i><i style="height:72%"></i><i style="height:80%"></i></div>
+            </div>
+          </div>
+
+          <div class="marketing-grid">
+            <article class="marketing-card"><span>01</span><h3>One market view</h3><p>Compare sportsbook lines and event-contract probabilities without jumping between tabs.</p></article>
+            <article class="marketing-card"><span>02</span><h3>Movement that matters</h3><p>Track historical prices, session changes, market movers, and divergence between sources.</p></article>
+            <article class="marketing-card"><span>03</span><h3>Built for understanding</h3><p>LinesBook is designed around the questions traders ask: what moved, where, and by how much?</p></article>
+          </div>
+
+          <section class="credibility-strip terminal-card" aria-label="Project status"><div><span>STATUS</span><b>PUBLIC BETA</b></div><div><span>DATA</span><b>LIVE + LABELED DEMO</b></div><div><span>FOCUS</span><b>MARKET RESEARCH</b></div><div><span>BUILT BY</span><b>DANIEL GRANET</b></div></section>
+
+          <section class="mission-section terminal-card">
+            <div class="mission-copy">
+              <span class="eyebrow">WHY WE EXIST</span>
+              <h2>Sports markets deserve real market infrastructure.</h2>
+              <p>Financial markets have Bloomberg, FactSet, and Koyfin. Sports bettors and event-market participants still piece together prices from disconnected apps, screenshots, and feeds.</p>
+              <blockquote>Our mission is to make sports markets transparent by giving people one place to compare prices, understand movement, and see where markets disagree.</blockquote>
+              <p class="mission-close">We are not building another sportsbook. We are building an educational market terminal where people can study price discovery, replay historical events, and practice without risking real money.</p>
+            </div>
+            <div class="mission-principles">
+              <div><span>01</span><b>Transparency first</b><small>Show the price, source, history, and disagreement clearly.</small></div>
+              <div><span>02</span><b>Understanding over action</b><small>Help users interpret markets rather than push them toward a wager.</small></div>
+              <div><span>03</span><b>One unified view</b><small>Bring sportsbooks and prediction markets into the same workflow.</small></div>
+            </div>
+          </section>
+
+          <section class="founder-section terminal-card">
+            <div class="founder-monogram">DG</div>
+            <div class="founder-copy">
+              <span class="eyebrow">ABOUT THE FOUNDER</span>
+              <h2>Built by Daniel Granet.</h2>
+              <p>Daniel is a finance student at Georgetown University's McDonough School of Business with interests in fixed income, market structure, financial technology, and entrepreneurship.</p>
+              <p>He started LinesBook after noticing how difficult it was to understand sports markets across disconnected sportsbooks and prediction platforms. The goal is to build the platform he wished existed: a Bloomberg-style terminal for sports-market intelligence.</p>
+              <div class="founder-tags"><span>FINANCE</span><span>MARKET STRUCTURE</span><span>FINTECH</span><span>SPORTS ANALYTICS</span></div>
+            </div>
+          </section>
+
+
+          <section class="project-overview terminal-card">
+            <div class="card-header"><div><span>PROJECT OVERVIEW</span><small>WHAT A RECRUITER SHOULD KNOW</small></div><span class="status-text">ACTIVELY BUILT</span></div>
+            <div class="project-overview-grid">
+              <div><span>PRODUCT</span><h3>Market intelligence for sports and prediction markets</h3><p>LinesBook combines live prices, historical movement, research tools, replay, simulated portfolios, and verified arbitrage math in one responsive terminal.</p></div>
+              <div><span>ENGINEERING</span><h3>Frontend, data normalization, and market calculations</h3><p>Built with HTML, CSS, and JavaScript, with API-driven data, responsive layouts, interactive charts, implied-probability calculations, and secure server-side form delivery.</p></div>
+              <div><span>PRODUCT THINKING</span><h3>Designed around understanding, not wagering</h3><p>The product evolved from an odds dashboard into a research platform focused on how markets process information.</p></div>
+            </div>
+          </section>
+
+          <section class="changelog-section terminal-card">
+            <div class="card-header"><div><span>CHANGELOG</span><small>RECENT PRODUCT MILESTONES</small></div></div>
+            <div class="changelog-list">
+              <div><b>V1.4</b><span>Added recruiter-focused About content, product roadmap, engineering challenges, and a user suggestion workflow.</span></div>
+              <div><b>V1.3</b><span>Connected waitlist and cofounder forms to secure server-side email delivery.</span></div>
+              <div><b>V1.2</b><span>Recruiter-ready polish, clearer beta labeling, and mobile refinements.</span></div>
+              <div><b>V1.1</b><span>Added Opportunities with verified arbitrage calculations and stake sizing.</span></div>
+              <div><b>V1.0</b><span>Unified Markets, Research, Learn, Replay, Market Lab, Portfolio, and About.</span></div>
+            </div>
+          </section>
+
+          <section class="roadmap-section terminal-card">
+            <div class="card-header"><div><span>PRODUCT ROADMAP</span><small>WHAT IS LIVE, NEXT, AND UNDER CONSIDERATION</small></div><span class="status-text">BUILDING IN PUBLIC</span></div>
+            <div class="roadmap-grid">
+              <div class="roadmap-column shipped"><span>RECENTLY ADDED</span><ul><li>Market research workspace</li><li>Historical replay and Market Challenge</li><li>Verified arbitrage calculator</li><li>Mobile-responsive terminal</li><li>Secure form notifications</li></ul></div>
+              <div class="roadmap-column next"><span>COMING NEXT</span><ul><li>Secure live-data backend</li><li>User accounts and saved workspaces</li><li>Persistent portfolio and trade journal</li><li>Improved historical market archive</li><li>Watchlist alerts</li></ul></div>
+              <div class="roadmap-column considering"><span>UNDER CONSIDERATION</span><ul><li>Advanced market screener</li><li>Public research reports</li><li>Additional sports coverage</li><li>Strategy backtesting</li><li>AI-assisted explanations later</li></ul></div>
+            </div>
+          </section>
+
+          <section class="engineering-section terminal-card">
+            <div class="card-header"><div><span>ENGINEERING CHALLENGES</span><small>PROBLEMS SOLVED WHILE BUILDING LINESBOOK</small></div></div>
+            <div class="engineering-grid">
+              <div><b>DATA NORMALIZATION</b><p>Convert different sportsbook and prediction-market formats into comparable probabilities and prices.</p></div>
+              <div><b>SECURE INTEGRATIONS</b><p>Keep API and email credentials on the server instead of exposing secrets in browser code.</p></div>
+              <div><b>MARKET MATH</b><p>Calculate implied probability, price movement, cross-market divergence, and true two-outcome arbitrage.</p></div>
+              <div><b>RESPONSIVE PRODUCT DESIGN</b><p>Translate a dense desktop terminal into a usable mobile experience without losing important context.</p></div>
+            </div>
+          </section>
+
+          <section class="suggestion-section" id="suggestionBox">
+            <div class="suggestion-copy terminal-card">
+              <span class="eyebrow">HELP BUILD LINESBOOK</span>
+              <h2>What should we improve next?</h2>
+              <p>LinesBook is being built in public. Share a feature request, report a bug, or tell us where the product feels confusing. Every submission is sent directly to the founder.</p>
+              <div class="suggestion-principles">
+                <div><b>1</b><span>Describe the problem, not only the solution.</span></div>
+                <div><b>2</b><span>Explain when you would use the feature.</span></div>
+                <div><b>3</b><span>Leave an email only if you want a reply.</span></div>
+              </div>
+            </div>
+            <form id="suggestionForm" class="suggestion-form terminal-card">
+              <div class="card-header"><div><span>SUGGESTION BOX</span><small>FEATURE REQUESTS + BUG REPORTS</small></div><span class="status-text">OPEN</span></div>
+              <div class="form-grid">
+                <label>CATEGORY<select id="suggestionCategory"><option>UI / Design</option><option>Markets</option><option>Research</option><option>Opportunities / Arbitrage</option><option>Portfolio</option><option>Replay / Market Lab</option><option>Learn</option><option>Mobile</option><option>Bug Report</option><option>Other</option></select></label>
+                <label>PRIORITY<select id="suggestionPriority"><option>Nice to have</option><option>Useful</option><option>Must have</option></select></label>
+                <label class="full">YOUR SUGGESTION<textarea id="suggestionText" required maxlength="3000" placeholder="What should LinesBook add, change, or fix? Explain how it would help you."></textarea></label>
+                <label>NAME<input id="suggestionName" maxlength="120" placeholder="Optional"></label>
+                <label>EMAIL<input id="suggestionEmail" type="email" maxlength="200" placeholder="Optional, for a response"></label>
+              </div>
+              <button class="apply-btn" type="submit">SEND SUGGESTION</button>
+              <small id="suggestionMessage">Your feedback will be emailed directly to granetd6@gmail.com.</small>
+            </form>
+          </section>
+
+          <section class="cofounder-section" id="buildWithUs">
+            <div class="cofounder-pitch terminal-card">
+              <span class="eyebrow">BUILD WITH US</span>
+              <h2>We are looking for a technical co-founder.</h2>
+              <p>LinesBook is searching for a product-minded engineer who wants to build a real company at the intersection of markets, data, and sports.</p>
+              <div class="role-status"><span>ROLE</span><b>TECHNICAL CO-FOUNDER / FOUNDING ENGINEER</b><i>OPEN</i></div>
+              <h3>What would make you a strong fit</h3>
+              <ul>
+                <li>Experience with React, Next.js, TypeScript, APIs, or data-intensive products</li>
+                <li>Interest in startups, financial markets, sports analytics, or prediction markets</li>
+                <li>Comfort turning rough ideas into working product</li>
+                <li>Excitement about shaping the product, technical architecture, and company from day one</li>
+              </ul>
+              <div class="cofounder-note">The right person matters more than a perfect resume. Student builders and recent graduates are welcome.</div>
+            </div>
+            <form id="cofounderForm" class="cofounder-form terminal-card">
+              <div class="card-header"><div><span>FOUNDING TEAM APPLICATION</span><small>TELL US WHAT YOU WANT TO BUILD</small></div><span class="status-text">OPEN</span></div>
+              <div class="form-grid">
+                <label>NAME<input id="cfName" required placeholder="Your name"></label>
+                <label>EMAIL<input id="cfEmail" type="email" required placeholder="you@example.com"></label>
+                <label>UNIVERSITY / COMPANY<input id="cfOrg" placeholder="Optional"></label>
+                <label>LINKEDIN<input id="cfLinkedIn" type="url" placeholder="https://linkedin.com/in/..."></label>
+                <label>GITHUB / PORTFOLIO<input id="cfPortfolio" type="url" placeholder="https://github.com/..."></label>
+                <label>PRIMARY SKILL<select id="cfSkill"><option>Full-stack engineering</option><option>Frontend engineering</option><option>Backend / data engineering</option><option>Product design</option><option>Other</option></select></label>
+                <label class="full">FAVORITE PROJECT YOU HAVE BUILT<textarea id="cfProject" required placeholder="What did you build, and what was your role?"></textarea></label>
+                <label class="full">WHY LINESBOOK?<textarea id="cfWhy" required placeholder="What excites you about the mission or product?"></textarea></label>
+                <label class="full">ANYTHING ELSE<textarea id="cfElse" placeholder="Availability, technical interests, links, or questions"></textarea></label>
+              </div>
+              <label class="consent-row"><input id="cfConsent" type="checkbox" required><span>I am comfortable being contacted about joining the LinesBook founding team.</span></label>
+              <button class="apply-btn" type="submit">SUBMIT APPLICATION</button>
+              <small id="cofounderMessage">Submit to send the application directly to the LinesBook founder by email.</small>
+            </form>
+          </section>
+
+          <div class="launch-lower">
+            <section class="terminal-card launch-kit">
+              <div class="card-header"><div><span>FOUNDER LAUNCH KIT</span><small>TOOLS FOR DEMOS + OUTREACH</small></div></div>
+              <div class="launch-tools">
+                <button id="copySelectedBtn"><b>COPY MARKET SNAPSHOT</b><small>Turn the selected market into a shareable text update.</small></button>
+                <button id="downloadSnapshotBtn"><b>EXPORT SOCIAL CARD</b><small>Download a branded PNG for LinkedIn, X, or a pitch deck.</small></button>
+                <button id="demoModeBtn"><b>START 60-SECOND DEMO</b><small>Jump through the strongest product views for a live presentation.</small></button>
+              </div>
+            </section>
+            <section class="terminal-card waitlist-card" id="waitlistCard">
+              <span class="eyebrow">PRIVATE BETA</span><h2>Get early access.</h2><p>Join the first group to test LinesBook and help shape the terminal.</p>
+              <form id="waitlistForm"><input id="waitlistEmail" type="email" required placeholder="you@example.com"><button type="submit">JOIN WAITLIST</button></form>
+              <small id="waitlistMessage">Submit to send an early-access request directly to LinesBook.</small>
+            </section>
+          </div>
+        </section>
+      </main>
+
+      <aside class="right-rail">
+        <div class="right-title">MARKET DETAIL</div>
+        <div id="detailPanel" class="detail-panel"><span class="muted">SELECT ANY MARKET</span><h2>LinesBook</h2><p>Choose a sportsbook or prediction-market row to inspect its current price, implied probability, and session movement.</p></div>
+        <div class="right-title">SYSTEM</div>
+        <div class="system-log" id="systemLog"></div>
+      </aside>
+    </div>
+
+    <footer class="status-bar"><span><b>LINESBOOK</b> MARKET INTELLIGENCE</span><span id="footerStatus">INITIALIZING DATA FEEDS</span><span>EDUCATIONAL USE · NO WAGERING</span></footer>
+  </div>
+
+
+
+
+  <dialog id="accountDialog" class="account-dialog">
+    <form id="accountForm" class="settings-card">
+      <div class="settings-header"><div><span class="orange">LOCAL BETA ACCOUNT</span><h2 id="accountDialogTitle">Create your profile</h2></div><button type="button" id="closeAccountBtn" class="close-btn">×</button></div>
+      <p class="account-note">This prototype stores your profile and preferences only in this browser. It is not production authentication yet.</p>
+      <label>NAME<input id="accountName" required maxlength="60" placeholder="Daniel"></label>
+      <label>EMAIL<input id="accountEmail" type="email" required maxlength="120" placeholder="you@example.com"></label>
+      <label>FAVORITE TEAMS<input id="accountTeams" maxlength="300" placeholder="Yankees, Georgetown, Steelers"></label>
+      <label>FAVORITE LEAGUES<select id="accountLeagues" multiple size="4"><option>NFL</option><option>NBA</option><option>MLB</option><option>NHL</option></select></label>
+      <div class="settings-actions"><button type="button" id="signOutBtn" class="terminal-btn">SIGN OUT</button><button type="submit" class="save-btn">SAVE PROFILE</button></div>
+    </form>
+  </dialog>
+  <dialog id="academyDialog" class="academy-dialog">
+    <article class="academy-lesson-shell">
+      <button id="closeAcademyDialog" class="close-btn academy-close" type="button" aria-label="Close lesson">×</button>
+      <div id="academyLessonContent"></div>
+    </article>
+  </dialog>
+  <dialog id="lineInspectorDialog"><div class="inspector-dialog"><button id="closeLineInspector" class="close-btn inspector-close">×</button><div id="lineInspectorContent"></div></div></dialog>
+  <dialog id="alertDialog"><form id="alertForm" class="settings-card"><div class="settings-header"><div><span class="orange">PRICE ALERT</span><h2>Create market alert</h2></div><button type="button" id="closeAlertBtn" class="close-btn">×</button></div><label>MARKET<select id="alertMarket"></select></label><label>TRIGGER<select id="alertType"><option value="odds_above">Best odds reach or exceed</option><option value="odds_below">Best odds fall to or below</option><option value="move_abs">Absolute session move reaches</option><option value="divergence">Divergence reaches</option></select></label><label>THRESHOLD<input id="alertThreshold" type="number" step="0.1" required placeholder="Example: 120 or 5"></label><p>Alerts are evaluated whenever the prototype refreshes. They are stored only in this browser.</p><div class="settings-actions"><button type="submit" class="save-btn">CREATE ALERT</button></div></form></dialog>
+
+  <dialog id="settingsDialog">
+    <form method="dialog" class="settings-card">
+      <div class="settings-header"><div><span class="orange">DATA CONNECTION</span><h2>Terminal settings</h2></div><button class="close-btn" value="cancel">×</button></div>
+      <label>THE ODDS API KEY<input id="apiKeyInput" type="password" autocomplete="off" placeholder="Paste your key"></label>
+      <p>For a public deployment, set <code>ODDS_API_KEY</code> on the server. A browser key is supported only for private local testing. Polymarket and Kalshi feeds are proxied where required.</p>
+      <div class="settings-actions"><button type="button" id="clearKeyBtn" class="terminal-btn">CLEAR</button><button type="button" id="saveKeyBtn" class="save-btn">SAVE + CONNECT</button></div>
+    </form>
+  </dialog>
+  <script src="app.js"></script>
+</body>
+</html>
